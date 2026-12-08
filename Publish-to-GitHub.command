@@ -3,7 +3,8 @@ set -eu
 cd "$(dirname "$0")"
 root=$PWD
 repo=Roman178/wear-codec-poc
-tag=v0.1.0-experimental
+version=0.1.1
+tag="v$version-experimental"
 stage="$root/diagnostics/private/publication-stage"
 umask 077
 mkdir -p "$root/diagnostics/private"
@@ -39,18 +40,12 @@ fi
 python3 scripts/package-release.py
 
 mkdir -p "$stage"
-unzip -q -o artifacts/release/wear-codec-0.1.0-source.zip -d "$stage"
 if [ ! -d "$stage/.git" ]; then
     git -C "$stage" init -b main
     account_id=$(gh api user --jq .id)
     git -C "$stage" config user.name Roman178
     git -C "$stage" config user.email "$account_id+Roman178@users.noreply.github.com"
 fi
-git -C "$stage" add .
-if ! git -C "$stage" diff --cached --quiet; then
-    git -C "$stage" commit -m "Prepare experimental Wear OS Bluetooth codec workaround"
-fi
-
 if ! git -C "$stage" remote get-url origin >/dev/null 2>&1; then
     gh repo create "$repo" --public --source "$stage" --remote origin \
         --description "Experimental Galaxy Watch Bluetooth audio diagnostics and per-headphone SBC workaround"
@@ -63,6 +58,23 @@ fi
 [ "$remote" = "https://github.com/$repo.git" ] || [ "$remote" = "https://github.com/$repo" ] || {
     echo "Unexpected staging remote: $remote"; exit 1;
 }
+# Refuse to overwrite source updates made elsewhere since the last publication.
+remote_refs=$(git -C "$stage" -c credential.helper= \
+    -c 'credential.https://github.com.helper=!gh auth git-credential' \
+    ls-remote origin refs/heads/main)
+remote_head=$(printf '%s\n' "$remote_refs" | awk '{print $1}')
+local_head=$(git -C "$stage" rev-parse --verify HEAD 2>/dev/null || true)
+if [ -n "$remote_head" ]; then
+    if [ -z "$local_head" ] || ! git -C "$stage" merge-base --is-ancestor "$remote_head" "$local_head"; then
+        echo "Remote main has changes missing from this staging checkout. Reconcile them before publishing."
+        exit 1
+    fi
+fi
+python3 scripts/sync-publication.py "artifacts/release/wear-codec-$version-source.zip" "$stage"
+git -C "$stage" add -A
+if ! git -C "$stage" diff --cached --quiet; then
+    git -C "$stage" commit -m "Translate project documentation and launchers into English"
+fi
 git -C "$stage" -c credential.helper= \
     -c 'credential.https://github.com.helper=!gh auth git-credential' push -u origin main
 echo "Source pushed to https://github.com/$repo" >> "$status_file"
@@ -77,13 +89,13 @@ if gh release view "$tag" --repo "$repo" --json isDraft > "$root/diagnostics/pri
     }
 else
     gh release create "$tag" --repo "$repo" --target "$commit" --draft --prerelease \
-        --title "Wear Codec PoC 0.1.0 experimental" --notes-file "$root/docs/RELEASE-NOTES.md"
+        --title "Wear Codec PoC $version experimental" --notes-file "$root/docs/RELEASE-NOTES.md"
 fi
 gh release upload "$tag" --repo "$repo" --clobber \
-    "$root/artifacts/release/wear-codec-0.1.0-windows.zip" \
-    "$root/artifacts/release/wear-codec-0.1.0-macos.zip" \
-    "$root/artifacts/release/wear-codec-0.1.0-linux.zip" \
-    "$root/artifacts/release/wear-codec-0.1.0-source.zip" \
+    "$root/artifacts/release/wear-codec-$version-windows.zip" \
+    "$root/artifacts/release/wear-codec-$version-macos.zip" \
+    "$root/artifacts/release/wear-codec-$version-linux.zip" \
+    "$root/artifacts/release/wear-codec-$version-source.zip" \
     "$root/artifacts/release/SHA256SUMS.txt"
 gh release edit "$tag" --repo "$repo" --draft=false
 gh repo view "$repo" --json url,visibility > "$root/diagnostics/private/published-repo.json"

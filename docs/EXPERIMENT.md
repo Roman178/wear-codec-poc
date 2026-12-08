@@ -1,34 +1,34 @@
-# Протокол проверки на часах
+# Watch experiment protocol
 
-На каждом этапе используйте одни и те же наушники, громкость и трек. Укажите версию Wear OS из **Сведения о часах → Сведения о ПО**, если прошивка не отдаёт её однозначно через `getprop`. Версии Android и Wear OS фиксируются по отдельности.
+Use the same headphones, volume and track at each stage. Record the Wear OS version from **About watch > Software information** if `getprop` does not identify it unambiguously. Record Android and Wear OS versions separately.
 
-| Этап | Действие на часах | Действие на Mac |
+| Stage | Action on the watch | Action on the Mac |
 | --- | --- | --- |
-| До PoC | Включить проблемную музыку на часах. Записать, движется ли таймер и слышен ли звук в наушниках | `./scripts/capture.py baseline` |
-| Обычное приложение | Запустить PoC, дать Nearby devices, обновить диагностику. Записать имя, наличие A2DP, текущую конфигурацию и ошибки | `./scripts/watch logs` для просмотра в отдельном Terminal |
-| Исходный сигнал | Приостановить другую музыку. Нажать **Play media tone**. Шесть негромких импульсов, 440 Гц | Подготовить `./scripts/capture.py tone` и нажать Enter одновременно с запуском |
-| Первый запрос | Проверить **Request SBC** до ассоциации. Если кодек уже SBC, зафиксировать исходное совпадение и выбрать AAC, когда он доступен | Через 10 с записать результат. Повторить тон, одновременно снять `./scripts/capture.py sbc` или `aac` |
-| CDM | Для проверки новой прошивки при отказе выбрать **Associate device**, подтвердить системный диалог, обновить. Убедиться, что ассоциация относится к выбранной гарнитуре. Повторить тот же запрос | Сохранить новый снимок. Каждому запуску соответствует отдельная директория |
-| Помощь ADB на испытанной сборке | Оставить наушники подключёнными. После теста заново открыть PoC для воспроизведения | Сначала `./scripts/shell-probe read`, затем `./scripts/shell-probe sbc`. Запрос и четыре отсчёта записываются в отдельный файл |
-| Независимая проверка | Оставить наушники подключёнными. После подтверждённой смены проверить тот же трек стороннего приложения на часах | Во время трека `./scripts/capture.py music`. Записать «слышно/тишина» для тона и трека отдельно |
-| Завершение | В текущем сеансе **Restore defaults → Request initial** может повторно запросить исходную наблюдаемую конфигурацию. При необходимости вручную переподключить наушники и перепроверить | `./scripts/capture.py restore` и после повторного подключения `./scripts/capture.py reconnect` |
+| Before the PoC | Play the problematic music on the watch. Record whether the playback timer advances and whether audio is audible in the headphones | `./scripts/capture.py baseline` |
+| Ordinary app | Open the PoC, grant Nearby devices access and refresh diagnostics. Record the device name, A2DP status, current configuration and errors | View `./scripts/watch logs` in a separate Terminal |
+| Baseline tone | Pause other music. Tap **Play media tone** for six quiet 440 Hz pulses | Prepare `./scripts/capture.py tone` and press Enter when starting the tone |
+| First request | Test **Request SBC** before association. If the codec is already SBC, record the match and select AAC if available | Record the result after ten seconds. Repeat the tone while capturing `./scripts/capture.py sbc` or `aac` |
+| CDM | When testing a new firmware after an access denial, select **Associate device**, approve any system dialog and refresh. Confirm the association belongs to the selected headphones. Repeat the same request | Save a new snapshot. Each run has a separate directory |
+| ADB assistance on the tested build | Keep the headphones connected. After the test, reopen the PoC for playback | Run `./scripts/shell-probe read`, then `./scripts/shell-probe sbc`. The request and four timed readings are saved to a separate file |
+| Independent verification | Keep the headphones connected. After a confirmed codec change, test the same track in another music app on the watch | Run `./scripts/capture.py music` during playback. Record audible/silent separately for the tone and music |
+| Completion | In the current session, **Restore defaults > Request initial** can request the initially observed configuration again. Reconnect manually and recheck if needed | `./scripts/capture.py restore`, then `./scripts/capture.py reconnect` after reconnecting |
 
-**Disable optional codecs** и **Enable optional codecs** — отдельные ручные пробы для текущего соединения. В Android 16 AOSP для приложения с этим target SDK предусмотрена дополнительная проверка привилегии. Результат enable оценивается по фактической конфигурации: стек может выбрать SBC и с разрешёнными дополнительными кодеками. Выбор **Request initial** не подтверждает возврат внутренней таблицы системных приоритетов. Снимок начальной конфигурации хранится в памяти до выхода из Activity, смены цели или разрыва соединения.
+**Disable optional codecs** and **Enable optional codecs** are separate manual probes for the current connection. Android 16 AOSP adds a privilege check for an app using this target SDK. Evaluate enable against the actual configuration, since the stack may select SBC even with optional codecs enabled. **Request initial** does not confirm restoration of the system's internal codec priority table. The initial configuration snapshot remains in memory until the Activity exits, the target changes or the connection ends.
 
-## Чтение снимка
+## Read a snapshot
 
-`index.json` связывает каждый файл с командой, UTC-временем и кодом выхода. В начале параллельно снимаются аудиополитика, аудиосервис, Bluetooth и AudioFlinger, чтобы захватить короткий активный поток. Дампы собираются с разными метками времени. Проверьте также пустые результаты, сообщения Permission Denial и часовой пояс системных событий.
+`index.json` maps each file to its command, UTC timestamp and exit code. Audio policy, audio service, Bluetooth and AudioFlinger are captured in parallel first to catch a short active stream. Dumps have different timestamps. Check for empty output, Permission Denial messages and the time zone of system events.
 
-- В `properties.txt` локально проверьте модель, release/SDK, display ID, incremental, fingerprint, свойства Wear/One UI при наличии. Не публикуйте файл целиком.
-- В `bluetooth.txt` найдите текущую A2DP state machine именно подключённых наушников. Отделите active device и **текущий** конфиг от списка возможных кодеков, начальных приоритетов и старых записей истории. При усечённом дампе текущий кодек остаётся неизвестным.
-- Сопоставьте активный media client / output в `audio-policy.txt`, playback/volume/focus в `audio.txt`, активные дорожки в `audio-flinger.txt` и тип реального маршрута тестового AudioTrack. Доступный Bluetooth-порт сам по себе не устанавливает, куда ушёл сигнал. При LE Audio запрос A2DP может не влиять на этот поток.
-- В `logcat.txt` проверьте события в интервале воспроизведения и смены конфигурации. Ищите A2DP negotiation, отказ настройки Audio HAL, standby, write errors, смену устройства и activity AudioFlinger. `app-log.txt` содержит журнал PoC с исходной конфигурацией, запросом и временными отсчётами.
-- В `shell-identity.txt`, `shell-package.txt`, `app-package.txt` проверьте UID и записи о **выданных** разрешениях. В `services.txt` и `help-*.txt` смотрите интерфейс именно этой прошивки. Диагностический скрипт вызывает справку только обнаруженных Bluetooth-сервисов.
+- In `properties.txt`, locally inspect the model, release/SDK, display ID, incremental build, fingerprint and Wear/One UI properties when available. Do not publish the entire file.
+- In `bluetooth.txt`, find the current A2DP state machine for the connected headphones. Distinguish the active device and **current** configuration from capabilities, initial priorities and old history entries. If the dump is truncated, the current codec remains unknown.
+- Match the active media client/output in `audio-policy.txt`, playback/volume/focus in `audio.txt`, active tracks in `audio-flinger.txt` and the actual route type of the test AudioTrack. An available Bluetooth port alone does not establish where the signal went. An A2DP request may not affect an LE Audio stream.
+- In `logcat.txt`, inspect events during playback and configuration changes. Look for A2DP negotiation, Audio HAL configuration failures, standby, write errors, device changes and AudioFlinger activity. `app-log.txt` contains the PoC's initial configuration, request and timed readings.
+- In `shell-identity.txt`, `shell-package.txt` and `app-package.txt`, check the UID and **granted** permissions. Inspect `services.txt` and `help-*.txt` for the interface exposed by this specific firmware. The diagnostic script requests help only for discovered Bluetooth services.
 
-## Интерпретация
+## Interpretation
 
-Нужны наблюдение до вмешательства, фактический кодек после запроса, независимая проверка на активном потоке и ответ слушателя. Само наличие LHDC в capabilities не подтверждает его использование. Если при исходной тишине однозначно использовался другой кодек, LHDC исключается для этого эпизода. Если смена кодека совпала с переподключением или переходом на другой выход, повторите сравнение в стабильном соединении и укажите это вмешательство.
+Evidence requires a baseline, the actual codec after the request, independent verification during an active stream and the listener's report. LHDC appearing in capabilities does not prove it is being used. If a different codec was unambiguously active during the original silence, LHDC is excluded for that episode. If a codec change coincides with reconnection or a different output route, repeat the comparison on a stable connection and document the additional intervention.
 
-Приложение выдаёт промежуточный результат примерно через 0,35, 1,5 и 4 с, финальный через 10 с. Быстрый переход между отсчётами или более поздний откат возможны. Для более поздней проверки есть **Refresh diagnostics** и новый ADB-снимок. При исключении, null от стека или разрыве соединения окно само по себе не даёт доказательства применения.
+The app reports intermediate results after approximately 0.35, 1.5 and four seconds, followed by a final result at ten seconds. A quick transition between readings or a later automatic reversion is possible. Use **Refresh diagnostics** and a new ADB snapshot for a later check. An exception, null from the stack or a disconnection means the observation window alone cannot prove that the requested configuration was applied.
 
-Для формата дампа проверенной прошивки есть локальная команда `./scripts/read-codec.py ПАПКА_СНИМКА`. Сравнение `./scripts/read-codec.py ПАПКА_ДО ПАПКА_ПОСЛЕ --expected SBC` проверяет активную state machine и соответствие устройства по двум снимкам. Если Samsung маскирует адрес, используется совпадающий sink активного аудиопатча. При неопределённости сравнение возвращает «Verification unavailable». После каждого замера направление слухового теста и его результат записывает слушатель.
+For the tested firmware's dump format, use `./scripts/read-codec.py SNAPSHOT_DIRECTORY`. Comparing `./scripts/read-codec.py BEFORE_DIRECTORY AFTER_DIRECTORY --expected SBC` checks the active state machine and matches the device between two snapshots. If Samsung masks the address, the matching sink of the active audio patch is used. Ambiguous comparisons return "Verification unavailable". For every measurement, the listener records the intended output device and whether audio was audible.

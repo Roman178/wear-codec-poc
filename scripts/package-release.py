@@ -1,15 +1,33 @@
 #!/usr/bin/env python3
 """Build reviewable desktop release archives from the local signed APKs."""
 import hashlib
+import unicodedata
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "artifacts" / "release"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
+
+
+def contains_cyrillic(value):
+    return any("CYRILLIC" in unicodedata.name(char, "") for char in value)
+
+
+def validate_english_files(files):
+    for source, target in files:
+        if contains_cyrillic(target):
+            raise RuntimeError("Cyrillic release path: " + target)
+        try:
+            content = source.read_bytes().decode("utf-8")
+        except UnicodeDecodeError:
+            continue  # Binary APKs and the Gradle wrapper are checked separately.
+        if contains_cyrillic(content):
+            raise RuntimeError("Cyrillic release text: " + target)
 
 
 def archive(name, files):
+    validate_english_files(files)
     output = OUT / name
     with ZipFile(output, "w", ZIP_DEFLATED) as package:
         for source, target in files:
@@ -45,7 +63,7 @@ def main():
         assets.append(archive("wear-codec-" + VERSION + "-" + platform + ".zip", files))
 
     paths = [
-        "README.md", "README.ru.md", "FINDINGS.md", "TEST_RESULTS.md", "NEXT_STEPS.md",
+        "README.md", "FINDINGS.md", "TEST_RESULTS.md", "NEXT_STEPS.md",
         ".gitignore", "build.gradle.kts", "settings.gradle.kts", "gradlew",
         "gradlew.bat", "gradle/wrapper", "app/build.gradle.kts", "app/src",
         "scripts", "docs", ".github", "distribution",

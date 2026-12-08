@@ -66,7 +66,7 @@ Review diagnostic text before posting. Share short relevant lines. Raw system lo
 
 ## Build and inspect
 
-The project uses Kotlin, native Android widgets, Gradle Wrapper 8.11.1, AGP 8.10.1 and Android SDK 36. Run scripts/build to build the app and instrumentation APK. SDK setup and the original macOS workflow are in [README.ru.md](README.ru.md).
+The project uses Kotlin, native Android widgets, Gradle Wrapper 8.11.1, AGP 8.10.1 and Android SDK 36. Run scripts/build to build the app and instrumentation APK. SDK setup and the original macOS workflow are in the [setup and development guide](docs/SETUP.md).
 
 The current main APK was built with Gradle. The current model-independent test APK was built using Kotlin and Android SDK command-line tools because the agent's environment blocked Gradle's local socket. [Build verification](diagnostics/multi-model-build.txt)
 

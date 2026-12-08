@@ -1,51 +1,61 @@
-Как проверить восстановление звука с Android-телефона
+Test audio recovery using an Android phone
 
-Для проверки Galaxy Watch 8 с Bluetooth-наушниками разных моделей через A2DP.
-На часах SM-L325F с прошивкой L325FXXU3BZJ7 и OnePlus Buds Pro 3 настройка
-восстановила звук Spotify после переподключения. В том опыте настройку передали с Mac.
-Вариант ниже переносит ту же операцию на Android-телефон. На эталонных часах
-этот способ первичной настройки с телефона пока не испытывали.
+EXPERIMENTAL - USE AT YOUR OWN RISK. This worked with one watch/headphone pair.
+There is no guarantee it will work with yours. You decide whether to try it and
+accept responsibility for the consequences.
 
-1. Распакуйте архив на телефоне. Подключите часы и телефон к одной Wi-Fi
-   сети. Для управления часами с телефона понадобится приложение Bugjaeger.
-2. На часах включите отладку ADB и беспроводную отладку в параметрах
-   разработчика. Откройте «Сопрячь новое устройство». В Bugjaeger выберите
-   Pair и введите адрес, порт и код, показанные часами. Для Connect возьмите
-   порт с главного экрана беспроводной отладки. Инструкция с изображениями
-   от автора Bugjaeger приведена в конце этого файла.
-3. Выберите часы в Bugjaeger. В разделе Packages установите на часы оба файла
-   из архива. Сначала wear-codec-poc-debug.apk, затем wear-codec-probe-debug.apk.
-4. Оставьте подключёнными к часам только проверяемые наушники. На часах откройте Wear Codec
-   PoC, нажмите Grant Nearby devices и разрешите доступ к устройствам поблизости.
-5. В Bugjaeger откройте интерактивную оболочку выбранных часов. Скопируйте
-   туда строку для чтения исходного кодека и доступных вариантов.
+For testing Galaxy Watch 8 with different A2DP Bluetooth headphone models.
+On SM-L325F running L325FXXU3BZJ7 with OnePlus Buds Pro 3, saving the preference
+restored Spotify audio after reconnection. That experiment used a Mac.
+The workflow below moves the same operation to an Android phone. This phone
+setup route has not yet been tested end to end on the reference watch.
+
+1. Download a desktop ZIP from the project's GitHub Releases and extract it on
+   your phone to obtain the two APKs. Connect the watch and phone to the same
+   Wi-Fi network. Install Bugjaeger on the phone to control the watch.
+2. On the watch, enable ADB debugging and Wireless debugging in Developer
+   options. Open Pair new device. In Bugjaeger, select Pair and enter the address,
+   port and code shown on the watch. For Connect, use the port from the main
+   Wireless debugging screen. The Bugjaeger developer's illustrated guide is
+   linked at the end of this file.
+3. Select the watch in Bugjaeger. In Packages, install both extracted files on
+   the watch. Install wear-codec-poc-debug.apk first, then
+   wear-codec-probe-debug.apk.
+4. Connect only the headphones being tested to the watch. Open Wear Codec PoC
+   on the watch, tap Grant Nearby devices and approve nearby-device access.
+5. Open an interactive shell for the selected watch in Bugjaeger. Paste this
+   command to read the original codec and selectable configurations.
 
 am instrument -w -r -e action read dev.wearcodec.poc.test/dev.wearcodec.poc.ShellCodecProbe
 
-   Сохраните строки Before и Selectable. Если SBC входит в Selectable
-   и вы хотите проверить его при следующем подключении, выполните:
+   Save the Before and Selectable lines. If Selectable includes SBC and you
+   want to test it at the next connection, run this command.
 
 am instrument -w -r -e action remember-sbc dev.wearcodec.poc.test/dev.wearcodec.poc.ShellCodecProbe
 
-6. Дождитесь строк «Stored optional-codec preference after=0, requested=0»
-   и «INSTRUMENTATION_CODE: -1». При ошибке сохраните её текст. Отключите
-   наушники, дождитесь отметки об отключении, снова подключите их к часам
-   и запустите музыку непосредственно на часах. Если слышно, можно выключить
-   беспроводную отладку. При обычном прослушивании открывать PoC не требуется.
+6. Wait for "Stored optional-codec preference after=0, requested=0" and
+   "INSTRUMENTATION_CODE: -1". If an error occurs, save its text. Disconnect the
+   headphones, wait for the watch to show them as disconnected, reconnect them
+   and play music directly on the watch. If audio is audible, you can turn off
+   Wireless debugging. The PoC does not need to stay open for normal listening.
 
-Для отчёта запишите модель, прошивку часов, кодек до и после переподключения
-(повторите команду read) и слышно ли музыку в обоих случаях.
+For a report, record the headphone model, watch firmware, codec before and after
+reconnection (repeat the read command) and whether music was audible both times.
 
-Возврат исходной настройки
+Restore the original preference
 
-Если проба изменила значение, она сохранила исходное в данных Wear Codec PoC.
-Оставьте приложение установленным до отката. С той же подключённой гарнитурой снова
-подключите Bugjaeger к часам, выполните строку ниже и переподключите наушники.
+If the probe changed the value, it saved the original in Wear Codec PoC's app
+data. Keep the main app installed until any desired rollback is complete.
+Connect the same headphones, reconnect Bugjaeger to the watch, run the command
+below, then disconnect and reconnect the headphones.
 
 am instrument -w -r -e action restore-preference dev.wearcodec.poc.test/dev.wearcodec.poc.ShellCodecProbe
 
-Инструкция разработчика Bugjaeger по сопряжению телефона с часами
+Bugjaeger developer's guide to pairing a phone with a watch
 https://sisik.eu/blog/android/bugjaeger/connect-watch
 
-Инструкции разработчика Bugjaeger по установке APK и работе с оболочкой
+Bugjaeger developer's instructions for APK installation and shell access
 https://sisik.eu/bugjaeger_faq
+
+Project downloads
+https://github.com/Roman178/wear-codec-poc/releases
