@@ -38,14 +38,16 @@ else
 fi
 python3 scripts/package-release.py
 
+mkdir -p "$stage"
+unzip -q -o artifacts/release/wear-codec-0.1.0-source.zip -d "$stage"
 if [ ! -d "$stage/.git" ]; then
-    mkdir -p "$stage"
-    unzip -q -o artifacts/release/wear-codec-0.1.0-source.zip -d "$stage"
     git -C "$stage" init -b main
     account_id=$(gh api user --jq .id)
     git -C "$stage" config user.name Roman178
     git -C "$stage" config user.email "$account_id+Roman178@users.noreply.github.com"
-    git -C "$stage" add .
+fi
+git -C "$stage" add .
+if ! git -C "$stage" diff --cached --quiet; then
     git -C "$stage" commit -m "Prepare experimental Wear OS Bluetooth codec workaround"
 fi
 
@@ -54,6 +56,10 @@ if ! git -C "$stage" remote get-url origin >/dev/null 2>&1; then
         --description "Experimental Galaxy Watch Bluetooth audio diagnostics and per-headphone SBC workaround"
 fi
 remote=$(git -C "$stage" remote get-url origin)
+if [ "$remote" = "git@github.com:$repo.git" ]; then
+    git -C "$stage" remote set-url origin "https://github.com/$repo.git"
+    remote="https://github.com/$repo.git"
+fi
 [ "$remote" = "https://github.com/$repo.git" ] || [ "$remote" = "https://github.com/$repo" ] || {
     echo "Unexpected staging remote: $remote"; exit 1;
 }
