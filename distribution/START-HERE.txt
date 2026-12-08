@@ -1,0 +1,91 @@
+WEAR CODEC POC - EXPERIMENTAL - USE AT YOUR OWN RISK
+
+This restored audio on one Galaxy Watch 8 SM-L325F, firmware L325FXXU3BZJ7,
+with OnePlus Buds Pro 3. Your result may differ. The workaround may fail
+or affect Bluetooth audio settings. You decide whether to try it and take
+responsibility for the consequences. There is no guarantee it will work
+on your watch or headphones.
+
+The model-independent probe and these new guided helpers still need
+end-to-end hardware tests. Windows and Linux execution are unverified.
+
+GET READY
+
+1. Extract the whole ZIP into a normal folder on your computer.
+2. Connect the computer and watch to the same Wi-Fi.
+3. Connect only the headphones you want to test to the watch.
+4. On the watch, open Settings, About watch, Software information.
+   Tap Software version five times to enable Developer options.
+   Return to Settings, open Developer options and enable ADB debugging
+   and Wireless debugging.
+
+OPEN THE HELPER
+
+Windows: double-click Start-Windows.cmd.
+macOS: double-click Start-macOS.command.
+Linux: open start-linux.sh using Run in Terminal.
+       If your desktop has no Run in Terminal option, open a terminal
+       in the extracted folder and enter: sh start-linux.sh
+
+If your OS blocks a downloaded file, read its message before continuing.
+On macOS, a file-specific Open Anyway action may be offered in
+System Settings > Privacy & Security after a blocked launch.
+Managed computers may restrict scripts.
+Windows uses PowerShell with a process-only execution-policy argument.
+
+The helper uses an installed adb or offers to download Google's official
+Android Platform-Tools. Read the linked terms before typing YES.
+The download needs internet access. Linux also needs curl and unzip.
+
+CONNECT TO THE WATCH
+
+Choose y if this computer has never been paired with the watch.
+On the watch, open Pair new device. Enter its IP address and pairing port
+when prompted, then enter the six-digit pairing code.
+Go back to the main Wireless debugging screen and enter its connection
+IP address and port. Use the port shown on that screen.
+
+The helper checks that it reached a watch running Android API 35 or later.
+It installs two APKs and opens Wear Codec PoC. Tap Grant Nearby devices
+on the watch and allow access. Then continue on the computer.
+
+TRY THE WORKAROUND
+
+Option 1 reads the current codec and available choices.
+Option 2 stores a preference intended to use SBC for these headphones.
+Option 3 restores the original preference saved by option 2.
+
+After option 2, disconnect the headphones and wait for Disconnected.
+Reconnect them and play music directly on the watch.
+Check whether you can hear it. Report the outcome even if silent.
+
+Saving this preference disables optional A2DP codecs, including AAC,
+for this headphone pair. The watch should then choose SBC.
+Check your actual result after reconnecting.
+
+UNDO
+
+Keep the main app installed while you need its saved original setting.
+Connect the same headphones, run the helper, choose 3, and reconnect.
+If there is no saved original value, the helper stops with an explanation.
+
+AFTER SETUP
+
+You can turn off Wireless debugging when testing is complete.
+The confirmed reconnection worked without another computer command.
+Persistence after restarting or updating the watch has not been tested.
+Probe logs stay in the local logs folder.
+
+REPORT YOUR RESULT
+
+Post the watch model, firmware, headphone model and whether music worked
+before the change, after reconnecting, and after any reboot you tried.
+Share short relevant errors. Full logs may contain personal information.
+
+OFFICIAL REFERENCES
+
+Google's Platform-Tools and download terms
+https://developer.android.com/tools/releases/platform-tools
+
+Wireless debugging on Wear OS
+https://developer.android.com/training/wearables/get-started/debug-wifi

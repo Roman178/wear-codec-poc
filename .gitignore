@@ -1,0 +1,13 @@
+.gradle/
+.idea/
+**/build/
+local.properties
+.toolchain/
+*.keystore
+*.jks
+diagnostics/private/
+.kotlin/
+.DS_Store
+artifacts/
+distribution/.tools/
+distribution/logs/

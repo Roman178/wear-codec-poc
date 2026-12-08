@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+adb=$root/scripts/adb
+pkg=dev.wearcodec.poc
+case "${1:-}" in
+    install|start|logs|uninstall) ;;
+    *) echo 'Usage: scripts/watch {install [APK]|start|logs|uninstall}' >&2; exit 2 ;;
+esac
+[ "$("$adb" shell pm has-feature android.hardware.type.watch | tr -d '\r')" = true ] || {
+    echo "Select one connected Wear OS watch with ANDROID_SERIAL." >&2; exit 1;
+}
+case "$1" in
+    install) exec "$adb" install -r "${2:-$root/artifacts/wear-codec-poc-debug.apk}" ;;
+    start) exec "$adb" shell am start -W -n "$pkg/.MainActivity" ;;
+    logs) exec "$adb" logcat -v threadtime 'WearCodecPoC:V' '*:S' ;;
+    uninstall) exec "$adb" uninstall "$pkg" ;;
+esac

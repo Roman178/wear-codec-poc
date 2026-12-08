@@ -1,0 +1,23 @@
+Source: baseline read-only ADB snapshot 2026-12-05T21:23:42.598+00:00
+Target: Samsung SM-L325F / OnePlus Buds Pro 3
+[ro.build.fingerprint]: [samsung/fresh8usxx/fresh8us:17/CP2A.260330.023/L325FXXU3BZJ7:user/release-keys]
+[ro.build.version.sdk]: [37]
+[ro.build.version.release]: [17]
+[ro.build.version.incremental]: [L325FXXU3BZJ7]
+[ro.cw_build.wear_sdk.version]: [7]
+[ro.cw_build.platform_qpr.version]: [0]
+[ro.build.version.oneui]: [90000]
+[ro.build.version.security_patch]: [2026-10-05]
+A2DP state machine: Connected
+mIsPlaying: false
+mCodecConfig: {codecName:LHDCv5,mCodecType:7,mCodecPriority:5002,mSampleRate:0x2(48000),mBitsPerSample:0x2(24),mChannelMode:0x2(STEREO),mCodecSpecific1:33033,mCodecSpecific2:0,mCodecSpecific3:1543503872,mCodecSpecific4:0}
+Local capabilities in A2DP negotiation event: SSC, LHDCv5, AAC, SBC
+Selectable: LHDCv5, AAC, SBC
+Native Bluetooth dump: Current Codec: LHDCv5
+AudioPolicy: deep_buffer output I/O 21, PCM_16_BIT, 48000 Hz, A2DP, global active count 1; patch sink port 124 BT A2DP Out. Bluetooth address omitted.
+132 log entries matching: startStream(A2DP_HARDWARE_OFFLOAD_ENCODING_DATAPATH): Failed to start stream
+12-06 00:23:40.658   556   776 E audio_hw_bt_audio_aidl_ipc_proxy: startStream(A2DP_HARDWARE_OFFLOAD_ENCODING_DATAPATH): Failed to start stream(remain:1)
+33 log entries matching: failed to start bt-a2dp, transited to Standby
+12-06 00:23:40.669   556   776 E audio_hw_HalOdmAdapter: deep_out-checkA2dpConditionForWrite: failed to start bt-a2dp, transited to Standby
+Shell UID: 2000; package dump includes granted=true for BLUETOOTH_CONNECT and BLUETOOTH_PRIVILEGED.
+cmd bluetooth_manager help exited 255 and printed usage: help/-h, enable, disable, enableBle, disableBle, factoryReset, wait-for-state. No codec subcommand listed.

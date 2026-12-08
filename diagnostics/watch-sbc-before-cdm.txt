@@ -1,0 +1,9 @@
+Capture started 2026-12-05 21:28:58 UTC, same active A2DP device as baseline.
+SDK profile proxy attached, OnePlus Buds Pro 3; connected=true, playing=false.
+Runtime BLUETOOTH_CONNECT granted; BLUETOOTH_PRIVILEGED not granted to PoC.
+No association for selected headset.
+getCodecStatus: SecurityException: The application with package name dev.wearcodec.poc does not have a CDM association with the Bluetooth Device
+SBC submitted. getCodecStatus at +350, +1500, +4000 and +10000 ms: SecurityException.
+Independent A2DP snapshot: LHDCv5 -> LHDCv5. mIsPlaying=false.
+Test tone +300 ms and +2000 ms: Bluetooth A2DP output, port 124. playbackHeadPosition 2880 -> 20160.
+Listener confirmed silence at baseline and after the SBC request.

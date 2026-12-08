@@ -1,0 +1,22 @@
+Galaxy Watch 8 SM-L325F, L325FXXU3BZJ7. OnePlus Buds Pro 3.
+Times below are local to the watch, 2026-12-06 (UTC+03).
+
+Before: see watch-baseline.txt. LHDCv5, 48 kHz, 24-bit, stereo, A2DP playing=false.
+ADB instrumentation request and timed readbacks: see watch-shell-sbc.txt.
+At 00:40:37 the Bluetooth state-machine history records a Connected-to-Connected codec event for SBC.
+AudioFlinger recorded A2DP audio patch release and creation around the change.
+
+00:42:59, local PoC media tone:
+  AudioTrack USAGE_MEDIA, player started, UID matches PoC, Bluetooth A2DP route 134 at +300 ms.
+  Active A2DP state machine: codecName SBC, priority 1000000, 44100 Hz, 16-bit, stereo, mIsPlaying=true.
+  Native Bluetooth dump: Current Codec: SBC.
+
+00:43:23, third-party music:
+  Audio service: started USAGE_MEDIA player with the Spotify UID, Spotify requested audio focus at 00:43:22.
+  Active A2DP state machine: SBC, 44100 Hz, 16-bit, stereo, mIsPlaying=true.
+  Native Bluetooth dump: Current Codec: SBC.
+
+Independent read-codec.py comparison against baseline: same active headset in both comparisons.
+Audio port changed from 124 (original) to 134 (post-switch tone).
+Neither of the two post-switch logcat windows contained the baseline startStream failure or standby message.
+Listener, asked about the tone and Spotify, reported both audible.

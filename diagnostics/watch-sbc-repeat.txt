@@ -1,0 +1,13 @@
+INSTRUMENTATION_RESULT: stream=
+Action=sbc; PRIVILEGED before=false; CONNECT=true
+PRIVILEGED during instrumentation=true
+Before: LHDCv5 (ID 0x4c35053aff); playing=false
+Selectable: LHDCv5 (ID 0x4c35053aff), AAC (ID 0x2), SBC (ID 0x0)
+Request submitted: SBC
++376ms: LHDCv5 (ID 0x4c35053aff); Requested configuration unconfirmed
++1534ms: LHDCv5 (ID 0x4c35053aff); Requested configuration unconfirmed
++4030ms: SBC (ID 0x0); Codec changed
++10016ms: SBC (ID 0x0); Codec changed
+PRIVILEGED after drop=false
+
+INSTRUMENTATION_CODE: -1

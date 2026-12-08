@@ -1,0 +1,15 @@
+Galaxy Watch 8 SM-L325F, L325FXXU3BZJ7, OnePlus Buds Pro 3.
+After normal disconnection and reconnection, 2026-12-06 00:53:42 Moscow.
+The listener reported silence again in Spotify before the next codec change.
+Independent comparison between the working music snapshot and the reconnect snapshot:
+  Active A2DP codec: SBC; playing=true
+  Same active device: SBC -> LHDCv5; playing=false
+The A2DP state machine and native Current Codec both identified LHDCv5.
+Of the last 4000 logcat lines, 772 matched the hardware A2DP startStream failure and
+387 matched the bt-a2dp standby message. Counts represent log entries, not unique incidents.
+The initial Gradle main APK update succeeded. Installing that Gradle test APK stopped
+at INSTALL_FAILED_VERSION_DOWNGRADE (test package version 0, installed version 1).
+That install attempt did not run the codec setter.
+The test manifest now declares versionCode=1. The corrected Gradle APK installed on
+the same watch and the instrumentation successfully ran. See watch-sbc-repeat.txt.
+At +4030 and +10016 ms the readback identified SBC. The listener again confirmed audio.

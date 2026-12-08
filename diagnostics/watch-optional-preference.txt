@@ -1,0 +1,13 @@
+INSTRUMENTATION_RESULT: stream=
+Action=remember-sbc; PRIVILEGED before=false; CONNECT=true
+PRIVILEGED during instrumentation=true
+OnePlus Buds Pro 3: stored optional-codec preference before=1 (0=disabled, 1=enabled)
+Saved original per-headset preference=1 for restore-preference
+Calling setOptionalCodecsEnabled(selected device, 0)
+Stored optional-codec preference after=0, requested=0
+Reconnect the headset and check playback. No session codec request was sent.
+PRIVILEGED after drop=false
+
+INSTRUMENTATION_CODE: -1
+
+Listener check: Buds disconnected in the case, then reconnected. Spotify audible on the watch without any further codec request.

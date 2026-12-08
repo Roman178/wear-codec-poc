@@ -1,0 +1,5 @@
+Action=read; PRIVILEGED before=false; CONNECT=true
+PRIVILEGED during instrumentation=true
+Before: LHDCv5 (ID 0x4c35053aff); playing=false
+Selectable: LHDCv5 (ID 0x4c35053aff), AAC (ID 0x2), SBC (ID 0x0)
+PRIVILEGED after drop=false

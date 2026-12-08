@@ -1,0 +1,11 @@
+The application contains the Kotlin standard library, by JetBrains and
+contributors, distributed under the Apache License 2.0.
+Copyright 2010-2018 JetBrains s.r.o. and Kotlin Programming Language contributors.
+Source: https://github.com/JetBrains/kotlin
+
+The source package includes the Gradle Wrapper, distributed under the Apache
+License 2.0. Its source headers and accompanying Gradle notice are retained.
+Source: https://github.com/gradle/gradle
+
+See Apache-2.0.txt and Gradle-NOTICE.txt.
+Android Platform-Tools are obtained separately from Google's download service.

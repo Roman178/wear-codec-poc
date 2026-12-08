@@ -1,0 +1,41 @@
+name: Headphone test result
+description: Report sound before and after the SBC preference experiment.
+title: "[Test] Watch model / headphone model"
+body:
+  - type: input
+    id: watch
+    attributes:
+      label: Watch model
+      placeholder: Galaxy Watch 8 SM-L325F
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Watch firmware and Android version
+      description: Copy from About watch. Use unknown if unavailable.
+    validations:
+      required: true
+  - type: input
+    id: headphones
+    attributes:
+      label: Headphone model
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Download version and setup device
+      placeholder: 0.1.0 experimental, Windows 11
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened?
+      description: Note whether watch music was audible before the change, after reconnection, and after any reboot you tried.
+    validations:
+      required: true
+  - type: textarea
+    id: errors
+    attributes:
+      label: Codec or short error output
+      description: Include current and available codecs if readable. Redact addresses, serials, names and pairing codes. Avoid full system logs.

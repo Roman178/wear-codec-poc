@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+case "${1:-}" in
+    read|sbc|aac|initial|remember-sbc|restore-preference) action=$1 ;;
+    *) echo 'Usage: scripts/shell-probe {read|sbc|aac|initial|remember-sbc|restore-preference}' >&2; exit 2 ;;
+esac
+adb="$root/scripts/adb"
+# Both APKs are signed with the same debug key. Installing this package gives
+# the ordinary watch Activity no permissions. Only adb starts the probe.
+"$root/scripts/watch" install "${WEAR_CODEC_PROBE_APK:-$root/artifacts/wear-codec-probe-debug.apk}"
+umask 077
+mkdir -p "$root/diagnostics/private"
+log=$(mktemp "$root/diagnostics/private/probe-$action.XXXXXX")
+if "$adb" shell am instrument -w -r -e action "$action" dev.wearcodec.poc.test/dev.wearcodec.poc.ShellCodecProbe > "$log" 2>&1; then
+    cat "$log"
+else
+    cat "$log" >&2
+    exit 1
+fi
+grep -q '^INSTRUMENTATION_CODE: -1' "$log" || { echo "Probe did not report success. Private transcript: $log" >&2; exit 1; }

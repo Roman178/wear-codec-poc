@@ -1,0 +1,25 @@
+Gradle Wrapper 8.11.1, AGP 8.10.1, Kotlin 2.1.20, buildToolsVersion 36.0.0, macOS.
+First full build:
+> Task :app:assembleDebug
+> Task :app:assembleDebugAndroidTest
+BUILD SUCCESSFUL in 27s
+60 actionable tasks: 60 executed
+Local SDK metadata warning at first build: Undefined ID "android-sdk-license".
+Gradle build after specifying versionCode=1 in the instrumentation manifest:
+> Task :app:assembleDebug UP-TO-DATE
+> Task :app:assembleDebugAndroidTest
+BUILD SUCCESSFUL in 755ms
+60 actionable tasks: 3 executed, 57 up-to-date
+Historical Gradle outputs after adding the per-headset preference probe, before removing the model restriction:
+f4de557404e83a97448d369f7679621cf555c283633880529887a40d0699f144  artifacts/wear-codec-poc-debug.apk
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Signer #1 certificate SHA-256 digest: 22eb2693a916eb65784b101b85b222aeb4caef19e9d2903e889299afb06b29c6
+zipalign -c 4: passed
+package: name='dev.wearcodec.poc' versionCode='1' versionName='0.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+eca4c97e712f78a62ed5a096de7e41777b05f77e7d73be1bceac543ed459415f  artifacts/wear-codec-probe-debug.apk
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Signer #1 certificate SHA-256 digest: 22eb2693a916eb65784b101b85b222aeb4caef19e9d2903e889299afb06b29c6
+zipalign -c 4: passed
+package: name='dev.wearcodec.poc.test' versionCode='1' versionName='0.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'

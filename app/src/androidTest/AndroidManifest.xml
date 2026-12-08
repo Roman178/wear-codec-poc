@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    android:versionCode="1" android:versionName="0.1">
+    <instrumentation android:name="dev.wearcodec.poc.ShellCodecProbe"
+        android:targetPackage="dev.wearcodec.poc" android:label="Wear Codec ADB probe" />
+    <application android:label="Wear Codec ADB probe" android:allowBackup="false" />
+</manifest>

@@ -1,0 +1,56 @@
+#!/bin/sh
+# Offline fallback for hosts that cannot start a Gradle daemon. Requires macOS/Unix.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$root"
+sdk=${ANDROID_HOME:-"$root/.toolchain/android-sdk"}
+bt="$sdk/build-tools/36.0.0"
+platform="$sdk/platforms/android-36/android.jar"
+: "${GRADLE_DIST:?Set GRADLE_DIST to the unpacked Gradle 8.11.1 directory}"
+lib="$GRADLE_DIST/lib"
+stdlib="$lib/kotlin-stdlib-2.0.20.jar"
+[ -r "$stdlib" ] && [ -r "$platform" ] && [ -x "$bt/aapt2" ] || { echo "Toolchain unavailable" >&2; exit 1; }
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+compile_kotlin() {
+    java -cp "$lib/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -jvm-target 17 "$@"
+}
+compile_kotlin -classpath "$platform:$stdlib" -d "$tmp/app.jar" app/src/main/java
+case "${1:-app}" in
+    app)
+        package=dev.wearcodec.poc
+        source_manifest=app/src/main/AndroidManifest.xml
+        artifact=wear-codec-poc-debug.apk
+        "$bt/d8" --debug --min-api 35 --lib "$platform" --output "$tmp" "$tmp/app.jar" "$stdlib"
+        ;;
+    probe)
+        package=dev.wearcodec.poc.test
+        source_manifest=app/src/androidTest/AndroidManifest.xml
+        artifact=wear-codec-probe-debug.apk
+        compile_kotlin -module-name wear_probe "-Xfriend-paths=$tmp/app.jar" \
+            -classpath "$platform:$stdlib:$tmp/app.jar" -d "$tmp/probe.jar" app/src/androidTest/java
+        "$bt/d8" --debug --min-api 35 --lib "$platform" --classpath "$tmp/app.jar" --classpath "$stdlib" \
+            --output "$tmp" "$tmp/probe.jar"
+        ;;
+    *) echo 'Usage: build-with-sdk [app|probe]' >&2; exit 2 ;;
+esac
+# AGP normally inserts the package before linking the manifest.
+sed "s/<manifest xmlns:/<manifest package=\"$package\" xmlns:/" "$source_manifest" > "$tmp/AndroidManifest.xml"
+"$bt/aapt2" link -I "$platform" --manifest "$tmp/AndroidManifest.xml" --debug-mode \
+    --min-sdk-version 35 --target-sdk-version 36 --version-code 1 --version-name 0.1 -o "$tmp/app.apk"
+(cd "$tmp" && zip -q app.apk classes*.dex)
+"$bt/zipalign" -f 4 "$tmp/app.apk" "$tmp/aligned.apk"
+userdir=${ANDROID_USER_HOME:-"$root/.toolchain/android-user"}
+mkdir -p "$userdir"
+key="$userdir/debug.keystore"
+if [ ! -f "$key" ]; then
+    (umask 077 && keytool -genkeypair -keystore "$key" -storepass android -keypass android \
+        -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US')
+fi
+"$bt/apksigner" sign --ks "$key" --ks-key-alias androiddebugkey --ks-pass pass:android \
+    --v4-signing-enabled false --out "$tmp/signed.apk" "$tmp/aligned.apk"
+"$bt/apksigner" verify --verbose "$tmp/signed.apk"
+"$bt/zipalign" -c 4 "$tmp/signed.apk"
+mkdir -p artifacts
+cp "$tmp/signed.apk" "artifacts/$artifact"
+shasum -a 256 "artifacts/$artifact"

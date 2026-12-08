@@ -1,0 +1,16 @@
+Current main APK: previous Gradle build.
+Current probe APK: SDK fallback build after removing the model-name restriction.
+Gradle retry failed in restricted host: java.net.SocketException: Operation not permitted.
+Hardware validation of this probe revision: pending.
+f4de557404e83a97448d369f7679621cf555c283633880529887a40d0699f144  artifacts/wear-codec-poc-debug.apk
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Signer #1 certificate SHA-256 digest: 22eb2693a916eb65784b101b85b222aeb4caef19e9d2903e889299afb06b29c6
+zipalign -c 4 passed
+2718a0d9a5a9534c8869f9092a8c7106bbfa04969617f9ac112df699f675112c  artifacts/wear-codec-probe-debug.apk
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Signer #1 certificate SHA-256 digest: 22eb2693a916eb65784b101b85b222aeb4caef19e9d2903e889299afb06b29c6
+zipalign -c 4 passed

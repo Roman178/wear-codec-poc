@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-"$HOME/Library/Android/sdk"}}
+[ -d "$sdk" ] || sdk="$root/.toolchain/android-sdk"
+java -version
+"$root/scripts/adb" version
+for file in platforms/android-36/android.jar build-tools/36.0.0/aapt2 build-tools/36.0.0/apksigner; do
+    [ -r "$sdk/$file" ] || { echo "Missing $sdk/$file" >&2; exit 1; }
+done
+echo "SDK: $sdk"

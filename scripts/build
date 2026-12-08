@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$root"
+if [ -z "${ANDROID_HOME:-}" ] && [ -d "$root/.toolchain/android-sdk" ]; then
+    export ANDROID_HOME="$root/.toolchain/android-sdk"
+fi
+export ANDROID_USER_HOME="${ANDROID_USER_HOME:-$root/.toolchain/android-user}"
+if [ -z "${GRADLE_USER_HOME:-}" ] && [ ! -d "$HOME/.gradle/wrapper/dists/gradle-8.11.1-bin" ] && [ -d "$root/.toolchain/gradle-cache" ]; then
+    export GRADLE_USER_HOME="$root/.toolchain/gradle-cache"
+fi
+./gradlew --console plain :app:assembleDebug :app:assembleDebugAndroidTest
+mkdir -p "$root/artifacts"
+cp app/build/outputs/apk/debug/app-debug.apk artifacts/wear-codec-poc-debug.apk
+cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk artifacts/wear-codec-probe-debug.apk
+echo "$root/artifacts/wear-codec-poc-debug.apk"
+echo "$root/artifacts/wear-codec-probe-debug.apk"

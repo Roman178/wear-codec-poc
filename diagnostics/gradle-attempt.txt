@@ -1,0 +1,7 @@
+Welcome to Gradle 8.11.1!
+Unable to start the daemon process.
+java.net.SocketException: Operation not permitted
+org.gradle.api.UncheckedIOException: java.net.SocketException: Operation not permitted
+at org.gradle.internal.remote.internal.inet.TcpIncomingConnector.accept(TcpIncomingConnector.java:62)
+Caused by: java.net.SocketException: Operation not permitted
+at org.gradle.internal.remote.internal.inet.TcpIncomingConnector.accept(TcpIncomingConnector.java:59)

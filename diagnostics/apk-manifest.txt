@@ -1,0 +1,20 @@
+package: name='dev.wearcodec.poc' versionCode='1' versionName='0.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'35'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.BLUETOOTH_CONNECT'
+application: label='Wear Codec PoC' icon=''
+application-debuggable
+launchable-activity: name='dev.wearcodec.poc.MainActivity'  label='' icon=''
+feature-group: label=''
+  uses-feature: name='android.hardware.bluetooth'
+  uses-feature: name='android.hardware.type.watch'
+  uses-feature-not-required: name='android.software.companion_device_setup'
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+main
+supports-screens: 'small' 'normal' 'large' 'xlarge'
+supports-any-density: 'true'
+locales:
+densities:
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.google.android.wearable.standalone" (Raw: "com.google.android.wearable.standalone")
+            A: http://schemas.android.com/apk/res/android:value(0x01010024)=true
